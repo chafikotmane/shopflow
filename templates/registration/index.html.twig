@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - ShopFlow{% endblock %}
+
+{% block body %}
+<div class="container mt-5" style="max-width: 500px;">
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <h1 class="h3 text-center mb-4">
+                Créer un compte
+            </h1>
+
+            {# Afficher les messages de succès ou d'erreur #}
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {# Formulaire envoyé au contrôleur d'inscription #}
+            <form method="post" action="{{ path('app_register') }}">
+
+                {# Protection CSRF contre les soumissions malveillantes #}
+                <input
+                    type="hidden"
+                    name="_token"
+                    value="{{ csrf_token('register') }}"
+                >
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">
+                        Adresse email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="exemple@email.com"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">
+                        Mot de passe
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        minlength="8"
+                        placeholder="8 caractères minimum"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    S'inscrire
+                </button>
+
+            </form>
+
+            <p class="text-center mt-3 mb-0">
+                Déjà inscrit ?
+                <a href="{{ path('app_login') }}">Se connecter</a>
+            </p>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

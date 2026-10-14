@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes commandes - ShopFlow{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Mes commandes</h1>
+            <p class="text-muted mb-0">
+                Retrouvez l'historique de vos achats.
+            </p>
+        </div>
+
+        <a href="{{ path('app_products') }}" class="btn btn-outline-primary">
+            Continuer mes achats
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% if orders is empty %}
+
+        <div class="text-center py-5 border rounded">
+            <h4 class="mb-3">Aucune commande pour le moment</h4>
+            <p class="text-muted">
+                Vos commandes apparaîtront ici après vos achats.
+            </p>
+            <a href="{{ path('app_products') }}" class="btn btn-primary">
+                Découvrir la boutique
+            </a>
+        </div>
+
+    {% else %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>N° commande</th>
+                        <th>Date</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td class="fw-semibold">
+                                #{{ order.id }}
+                            </td>
+
+                            <td>
+                                {{ order.createdAt|date('d/m/Y à H:i') }}
+                            </td>
+
+                            <td>
+                                {{ order.total|number_format(2, ',', ' ') }} MAD
+                            </td>
+
+                            <td>
+                                {% set statusClass = {
+                                    'En attente': 'warning',
+                                    'En préparation': 'info',
+                                    'Expédiée': 'primary',
+                                    'Livrée': 'success'
+                                } %}
+
+                                {# Statut de la commande #}
+<span class="badge text-bg-{{ statusClass[order.status] ?? 'secondary' }}">
+    Commande : {{ order.status }}
+</span>
+
+{# Statut du paiement #}
+{% set paymentClass = {
+    'En attente': 'warning',
+    'Payé': 'success',
+    'Échoué': 'danger'
+} %}
+
+<span class="badge text-bg-{{ paymentClass[order.paymentStatus] ?? 'secondary' }} ms-1">
+    Paiement : {{ order.paymentStatus }}
+</span>
+                            </td>
+                            <td>
+    <a href="{{ path('app_my_order_show', {id: order.id}) }}"
+       class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-eye"></i>
+        Voir les détails
+    </a>
+</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

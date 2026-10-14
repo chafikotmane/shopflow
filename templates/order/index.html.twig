@@ -1,0 +1,293 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des commandes - ShopFlow{% endblock %}
+
+{% block body %}
+<div class="container py-4 py-lg-5">
+
+    {# En-tête de la page #}
+    <div class="d-flex flex-column flex-md-row
+                justify-content-between align-items-md-center
+                gap-3 mb-4">
+
+        <div>
+            <span class="text-primary fw-semibold small text-uppercase">
+                Administration
+            </span>
+
+            <h1 class="h2 fw-bold mb-1 mt-2">
+                Gestion des commandes
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Consulte et mets à jour les commandes de tes clients.
+            </p>
+        </div>
+
+        <a href="{{ path('app_products') }}"
+           class="btn btn-outline-secondary align-self-start align-self-md-center">
+            <i class="bi bi-arrow-left me-1"></i>
+            Retour à la boutique
+        </a>
+
+    </div>
+
+    {% if orders is empty %}
+
+        {# État vide #}
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body text-center py-5 px-3">
+                <i class="bi bi-inbox display-4 text-secondary"></i>
+
+                <h2 class="h5 mt-3">Aucune commande</h2>
+
+                <p class="text-secondary mb-0">
+                    Aucune commande enregistrée pour le moment.
+                </p>
+            </div>
+        </div>
+
+    {% else %}
+
+        {# Résumé des commandes #}
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body d-flex align-items-center gap-3 p-3 p-md-4">
+                <div class="orders-icon rounded-3 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-receipt fs-4"></i>
+                </div>
+
+                <div>
+                    <div class="text-secondary small">
+                        Nombre total de commandes
+                    </div>
+
+                    <div class="h3 fw-bold mb-0">
+                        {{ orders|length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Tableau des commandes #}
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+            <div class="card-header bg-white border-0 p-3 p-md-4">
+                <h2 class="h5 fw-bold mb-1">Toutes les commandes</h2>
+                <p class="text-secondary small mb-0">
+                    Modifie le statut puis clique sur Enregistrer.
+                </p>
+            </div>
+
+            <div class="table-responsive orders-table-wrapper">
+                <table class="table table-hover align-middle mb-0 orders-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Commande</th>
+                            <th scope="col">Client</th>
+                            <th scope="col">Coordonnées</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% set statuses = [
+                            'En attente',
+                            'En préparation',
+                            'Expédiée',
+                            'Livrée'
+                        ] %}
+
+                        {% for order in orders %}
+                            <tr>
+
+                                {# Numéro de commande #}
+                                <td>
+                                    <span class="fw-bold text-primary">
+                                        #{{ order.id }}
+                                    </span>
+                                </td>
+
+                                {# Informations du client #}
+                                <td>
+                                    <div class="fw-semibold">
+                                        {{ order.fullName }}
+                                    </div>
+                                </td>
+
+                                {# E-mail et téléphone regroupés #}
+                                <td class="order-contact">
+                                    <div class="mb-1">
+                                        <i class="bi bi-envelope text-secondary me-1"></i>
+                                        {{ order.email }}
+                                    </div>
+
+                                    <div class="text-secondary small">
+                                        <i class="bi bi-telephone me-1"></i>
+                                        {{ order.phone }}
+                                    </div>
+                                </td>
+
+                                {# Montant total #}
+                                <td>
+                                    <span class="fw-bold text-nowrap">
+                                        {{ order.total|number_format(2, ',', ' ') }} DH
+                                    </span>
+                                </td>
+
+                                {# Formulaire de modification du statut #}
+                                <td>
+                                    <form method="post"
+                                          action="{{ path('app_admin_order_status', {id: order.id}) }}"
+                                          class="order-status-form">
+
+                                        <input type="hidden"
+                                               name="_token"
+                                               value="{{ csrf_token('update-status-' ~ order.id) }}">
+
+                                        <label class="visually-hidden"
+                                               for="status-{{ order.id }}">
+                                            Statut de la commande {{ order.id }}
+                                        </label>
+
+                                        <select id="status-{{ order.id }}"
+                                                name="status"
+                                                class="form-select form-select-sm">
+
+                                            {% for status in statuses %}
+                                                <option value="{{ status }}"
+                                                    {% if order.status == status %}selected{% endif %}>
+                                                    {{ status }}
+                                                </option>
+                                            {% endfor %}
+
+                                        </select>
+
+                                        <button type="submit"
+                                                class="btn btn-primary btn-sm">
+                                            <i class="bi bi-check2 me-1"></i>
+                                            Enregistrer
+                                        </button>
+
+                                    </form>
+                                </td>
+
+                                {# Date de création #}
+                                <td class="text-nowrap">
+                                    <div>{{ order.createdAt|date('d/m/Y') }}</div>
+                                    <div class="text-secondary small">
+                                        {{ order.createdAt|date('H:i') }}
+                                    </div>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {# Indication pour les petits écrans #}
+            <div class="d-md-none border-top px-3 py-2">
+                <small class="text-secondary">
+                    <i class="bi bi-arrows me-1"></i>
+                    Fais glisser le tableau horizontalement pour voir toutes les colonnes.
+                </small>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        /* Icône du résumé */
+        .orders-icon {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        /* En-tête du tableau */
+        .orders-table thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* Cellules */
+        .orders-table tbody td {
+            padding: 1rem;
+            border-color: #edf0f4;
+        }
+
+        .orders-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        /* Formulaire du statut */
+        .order-status-form {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 270px;
+        }
+
+        .order-status-form select {
+            min-width: 145px;
+            flex: 1;
+        }
+
+        .order-status-form button {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Coordonnées : limiter les débordements */
+        .order-contact {
+            min-width: 210px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Tablette et mobile */
+        @media (max-width: 767.98px) {
+            .orders-table {
+                min-width: 1000px;
+            }
+
+            .orders-table thead th,
+            .orders-table tbody td {
+                padding: 0.8rem;
+            }
+
+            .orders-table-wrapper {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        /* Accessibilité : animations réduites */
+        @media (prefers-reduced-motion: reduce) {
+            .orders-table *,
+            .orders-table *::before,
+            .orders-table *::after {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+{% endblock %}

@@ -1,0 +1,154 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier - ShopFlow{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+
+    <h1 class="mb-4">
+        <i class="bi bi-cart3"></i> Mon panier
+    </h1>
+
+    {% if products is empty %}
+
+        <div class="alert alert-info text-center py-4">
+            <h4>Votre panier est vide</h4>
+            <p class="mb-3">
+                Découvrez nos produits et ajoutez vos articles préférés.
+            </p>
+
+            <a href="{{ path('app_products') }}"
+               class="btn btn-primary">
+                Découvrir les produits
+            </a>
+        </div>
+
+    {% else %}
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Produit</th>
+                        <th>Prix unitaire</th>
+                        <th>Quantité</th>
+                        <th>Sous-total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% set total = 0 %}
+
+                    {% for product in products %}
+                        {% set quantity = cart[product.id] %}
+                        {% set subtotal = product.price * quantity %}
+                        {% set total = total + subtotal %}
+
+                        <tr>
+                            <td>{{ product.name }}</td>
+
+                            <td>
+                                {{ product.price|number_format(2, ',', ' ') }} DH
+                            </td>
+
+                            
+<td>
+    <form method="post"
+          action="{{ path('app_cart_update', {id: product.id}) }}"
+          class="d-flex align-items-center gap-2">
+
+        <input type="hidden"
+               name="_token"
+               value="{{ csrf_token('update-cart-' ~ product.id) }}">
+
+        <input type="number"
+               name="quantity"
+               value="{{ quantity }}"
+               min="1"
+               max="{{ product.stock }}"
+               class="form-control"
+               style="width: 85px;"
+               required>
+
+        <button type="submit" class="btn btn-sm btn-primary">
+            Modifier
+        </button>
+    </form>
+</td>
+
+
+                            <td>
+                                {{ subtotal|number_format(2, ',', ' ') }} DH
+                            </td>
+
+<td>
+    <form method="post"
+          action="{{ path('app_cart_remove', {id: product.id}) }}"
+          onsubmit="return confirm('Supprimer ce produit du panier ?');">
+
+        <input type="hidden"
+               name="_token"
+               value="{{ csrf_token('remove-cart-' ~ product.id) }}">
+
+        <button type="submit" class="btn btn-sm btn-danger">
+            Supprimer
+        </button>
+    </form>
+</td>
+
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">
+                            Total
+                        </th>
+
+                        <th>
+                            {{ total|number_format(2, ',', ' ') }} DH
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+      
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-4">
+
+    {# Retourner à la boutique #}
+    <a href="{{ path('app_products') }}"
+       class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i>
+        Continuer mes achats
+    </a>
+
+    {# Afficher le total et accéder au checkout #}
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+
+        <div class="text-sm-end">
+            <span class="text-muted">Total à payer</span>
+            <div class="fs-4 fw-bold text-primary">
+                {{ total|number_format(2, ',', ' ') }} DH
+            </div>
+        </div>
+
+        <a href="{{ path('app_checkout') }}"
+           class="btn btn-success btn-lg">
+            <i class="bi bi-credit-card"></i>
+            Passer la commande
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+</div>
+
+
+    {% endif %}
+
+</div>
+{% endblock %}

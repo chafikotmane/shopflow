@@ -1,0 +1,380 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos produits - ShopFlow{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+
+
+{# En-tête du catalogue #}
+<section class="catalogue-header text-center mb-5">
+    <span class="badge rounded-pill text-bg-primary px-3 py-2 mb-3">
+        <i class="bi bi-stars me-1"></i>
+        SHOPFLOW COLLECTION
+    </span>
+
+    <h1 class="display-5 fw-bold sf-page-title mb-3">
+        Découvrez nos produits
+    </h1>
+
+    <p class="text-muted mx-auto catalogue-subtitle">
+        Explorez notre sélection et trouvez les produits qui vous correspondent.
+    </p>
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_product_new') }}"
+           class="btn btn-primary mt-3 px-4 py-2">
+            <i class="bi bi-plus-circle me-2"></i>
+            Ajouter un produit
+        </a>
+    {% endif %}
+</section>
+
+
+    {# Formulaire de recherche, filtres et tri #}
+    
+{# Formulaire de recherche, filtres et tri #}
+<form method="get"
+      action="{{ path('app_products') }}"
+      class="card catalogue-filters p-3 p-md-4 mb-4"
+
+    <div class="row g-3 align-items-end">
+
+        {# Recherche par nom #}
+        <div class="col-12 col-md-6 col-lg-4">
+            <label for="search" class="form-label fw-semibold">
+                Rechercher un produit
+            </label>
+
+            <input
+                id="search"
+                type="search"
+                name="search"
+                value="{{ search }}"
+                class="form-control"
+                placeholder="Ex. : T-shirt, montre..."
+            >
+        </div>
+
+        {# Filtre par catégorie #}
+        <div class="col-12 col-md-6 col-lg-4">
+            <label for="category" class="form-label fw-semibold">
+                Catégorie
+            </label>
+
+            <select id="category" name="category" class="form-select">
+                <option value="">Toutes les catégories</option>
+
+                {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {{ selectedCategory == category.id ? 'selected' : '' }}
+                    >
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {# Prix minimum #}
+        <div class="col-6 col-md-3 col-lg-2">
+            <label for="minPrice" class="form-label fw-semibold">
+                Prix minimum (MAD)
+            </label>
+
+            <input
+                id="minPrice"
+                type="number"
+                name="minPrice"
+                min="0"
+                step="0.01"
+                value="{{ minPrice }}"
+                class="form-control"
+                placeholder="0"
+            >
+        </div>
+
+        {# Prix maximum #}
+        <div class="col-6 col-md-3 col-lg-2">
+            <label for="maxPrice" class="form-label fw-semibold">
+                Prix maximum (MAD)
+            </label>
+
+            <input
+                id="maxPrice"
+                type="number"
+                name="maxPrice"
+                min="0"
+                step="0.01"
+                value="{{ maxPrice }}"
+                class="form-control"
+                placeholder="1000"
+            >
+        </div>
+
+        {# Tri des produits #}
+        <div class="col-12 col-md-6 col-lg-4">
+            <label for="sort" class="form-label fw-semibold">
+                Trier par
+            </label>
+
+            <select id="sort" name="sort" class="form-select">
+                <option value="name_asc"
+                    {{ sort == 'name_asc' ? 'selected' : '' }}>
+                    Nom : A à Z
+                </option>
+
+                <option value="name_desc"
+                    {{ sort == 'name_desc' ? 'selected' : '' }}>
+                    Nom : Z à A
+                </option>
+
+                <option value="price_asc"
+                    {{ sort == 'price_asc' ? 'selected' : '' }}>
+                    Prix croissant
+                </option>
+
+                <option value="price_desc"
+                    {{ sort == 'price_desc' ? 'selected' : '' }}>
+                    Prix décroissant
+                </option>
+            </select>
+        </div>
+
+        {# Boutons d'action #}
+        <div class="col-12 col-md-6 col-lg-8">
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-search"></i>
+                    Filtrer les produits
+                </button>
+
+                <a href="{{ path('app_products') }}"
+                   class="btn btn-outline-secondary px-4">
+                    Réinitialiser
+                </a>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+
+    {# Résumé des résultats #}
+    <div class="d-flex justify-content-between align-items-center
+                flex-wrap gap-2 mb-4">
+
+        <p class="text-muted mb-0">
+            {{ total }} produit(s) trouvé(s)
+        </p>
+
+        <p class="text-muted mb-0">
+            Page {{ page }} sur {{ totalPages }}
+        </p>
+    </div>
+
+    
+{# Grille des produits #}
+<div class="row g-4">
+
+    {% for product in products %}
+        <div class="col-12 col-sm-6 col-lg-4">
+
+            <div class="card product-card h-100 border-0 shadow-sm">
+
+                {# Image du produit #}
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                        <img
+                            src="{{ product.image starts with 'http'
+                                ? product.image
+                                : asset('images/products/' ~ product.image) }}"
+                            alt="{{ product.name }}"
+                            class="product-image"
+                            loading="lazy"
+                        >
+                    {% else %}
+                        <div class="no-image">
+                            Aucune image disponible
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Informations du produit #}
+                <div class="card-body d-flex flex-column p-4">
+
+                    <h5 class="card-title fw-bold mb-2">
+                        {{ product.name }}
+                    </h5>
+
+                    <p class="text-muted product-description">
+                        {{ product.description ?: 'Aucune description disponible.' }}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="product-price">
+                            {{ product.price|number_format(2, ',', ' ') }} MAD
+                        </span>
+
+                        {% if product.stock > 0 %}
+                            <span class="badge text-bg-success">En stock</span>
+                        {% else %}
+                            <span class="badge text-bg-danger">Épuisé</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="small text-secondary mb-3">
+                        Quantité disponible : {{ product.stock }}
+                    </p>
+
+                    {# Ajouter au panier #}
+                    <form method="post"
+                          action="{{ path('app_cart_add', {id: product.id}) }}">
+
+                        <input
+                            type="hidden"
+                            name="_token"
+                            value="{{ csrf_token('add-to-cart-' ~ product.id) }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                            {% if product.stock <= 0 %}disabled{% endif %}
+                        >
+                            {% if product.stock > 0 %}
+                                <i class="bi bi-cart-plus"></i>
+                                Ajouter au panier
+                            {% else %}
+                                Produit épuisé
+                            {% endif %}
+                        </button>
+                    </form>
+
+                    {# Actions réservées à l'administrateur #}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <div class="product-actions mt-3">
+
+                            <a
+                                href="{{ path('app_product_show', {id: product.id}) }}"
+                                class="btn btn-outline-primary"
+                            >
+                                Afficher
+                            </a>
+
+                            <a
+                                href="{{ path('app_product_edit', {id: product.id}) }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Modifier
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{{ path('app_product_delete', {id: product.id}) }}"
+                                onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="_token"
+                                    value="{{ csrf_token('delete-product-' ~ product.id) }}"
+                                >
+
+                                <button class="btn btn-outline-danger" type="submit">
+                                    Supprimer
+                                </button>
+                            </form>
+
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-light text-center border">
+                Aucun produit ne correspond à votre recherche.
+                Essayez de modifier vos filtres.
+            </div>
+        </div>
+    {% endfor %}
+
+</div>
+
+
+    {# Pagination : conserver les filtres dans chaque lien #}
+    {% if totalPages > 1 %}
+        <nav class="mt-5" aria-label="Pagination des produits">
+            <ul class="pagination justify-content-center flex-wrap">
+
+                {# Page précédente #}
+                <li class="page-item {{ page <= 1 ? 'disabled' : '' }}">
+                    {% if page > 1 %}
+                        <a class="page-link"
+                           href="{{ path('app_products', {
+                               search: search,
+                               minPrice: minPrice,
+                               maxPrice: maxPrice,
+                               category: selectedCategory,
+                               sort: sort,
+                               page: page - 1
+                           }) }}">
+                            Précédent
+                        </a>
+                    {% else %}
+                        <span class="page-link">Précédent</span>
+                    {% endif %}
+                </li>
+
+                {# Numéros de page #}
+                {% for pageNumber in 1..totalPages %}
+                    <li class="page-item
+                        {{ pageNumber == page ? 'active' : '' }}">
+
+                        <a class="page-link"
+                           href="{{ path('app_products', {
+                               search: search,
+                               minPrice: minPrice,
+                               maxPrice: maxPrice,
+                               category: selectedCategory,
+                               sort: sort,
+                               page: pageNumber
+                           }) }}"
+                           {% if pageNumber == page %}
+                               aria-current="page"
+                           {% endif %}>
+                            {{ pageNumber }}
+                        </a>
+                    </li>
+                {% endfor %}
+
+                {# Page suivante #}
+                <li class="page-item
+                    {{ page >= totalPages ? 'disabled' : '' }}">
+
+                    {% if page < totalPages %}
+                        <a class="page-link"
+                           href="{{ path('app_products', {
+                               search: search,
+                               minPrice: minPrice,
+                               maxPrice: maxPrice,
+                               category: selectedCategory,
+                               sort: sort,
+                               page: page + 1
+                           }) }}">
+                            Suivant
+                        </a>
+                    {% else %}
+                        <span class="page-link">Suivant</span>
+                    {% endif %}
+                </li>
+
+            </ul>
+        </nav>
+    {% endif %}
+
+</div>
+{% endblock %}

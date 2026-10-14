@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande n°{{ order.id }} - ShopFlow{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+
+    {# En-tête de la page #}
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold">Commande n°{{ order.id }}</h1>
+            <p class="text-muted mb-0">
+                Passée le {{ order.createdAt|date('d/m/Y à H:i') }}
+            </p>
+        </div>
+        
+<a href="{{ path('app_my_order_invoice', {id: order.id}) }}"
+   class="btn btn-success"
+   target="_blank">
+    <i class="bi bi-file-earmark-pdf"></i>
+    Télécharger la facture PDF
+</a>
+
+
+        <a href="{{ path('app_my_orders') }}"
+           class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i>
+            Retour à mes commandes
+        </a>
+    </div>
+
+    {# Informations générales de la commande #}
+    {% set statusClass = {
+        'En attente': 'warning',
+        'En préparation': 'info',
+        'Expédiée': 'primary',
+        'Livrée': 'success'
+    } %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex flex-column flex-md-row justify-content-between gap-3">
+                        {# Statut de la commande #}
+            <div>
+                <span class="text-muted d-block mb-1">Statut de la commande</span>
+                <span class="badge text-bg-{{ statusClass[order.status] ?? 'secondary' }}">
+                    {{ order.status }}
+                </span>
+            </div>
+
+            {# Statut du paiement #}
+            {% set paymentClass = {
+                'En attente': 'warning',
+                'Payé': 'success',
+                'Échoué': 'danger'
+            } %}
+
+            <div>
+                <span class="text-muted d-block mb-1">Statut du paiement</span>
+                <span class="badge text-bg-{{ paymentClass[order.paymentStatus] ?? 'secondary' }}">
+                    {{ order.paymentStatus }}
+                </span>
+            </div>
+
+            <div>
+                <span class="text-muted d-block mb-1">Client</span>
+                <strong>{{ order.fullName }}</strong>
+            </div>
+
+            <div>
+                <span class="text-muted d-block mb-1">Adresse de livraison</span>
+                <strong>{{ order.address }}, {{ order.city }}</strong>
+            </div>
+        </div>
+    </div>
+
+    {# Liste des produits commandés #}
+    <div class="card shadow-sm">
+        <div class="card-header bg-light py-3">
+            <h5 class="mb-0">Produits commandés</h5>
+        </div>
+
+        <div class="card-body p-0">
+            {% if items is empty %}
+                <div class="alert alert-info m-3">
+                    Aucun produit trouvé pour cette commande.
+                </div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Produit</th>
+                                <th>Prix unitaire</th>
+                                <th>Quantité</th>
+                                <th class="text-end pe-3">Sous-total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td class="ps-3">
+                                        {{ item.product.name }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.unitPrice|number_format(2, ',', ' ') }} MAD
+                                    </td>
+
+                                    <td>
+                                        {{ item.quantity }}
+                                    </td>
+
+                                    <td class="text-end pe-3 fw-semibold">
+                                        {{ (item.unitPrice * item.quantity)|number_format(2, ',', ' ') }} MAD
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+
+        {# Total enregistré lors de la commande #}
+        <div class="card-footer bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fs-5 fw-semibold">Total de la commande</span>
+                <span class="fs-4 fw-bold text-primary">
+                    {{ order.total|number_format(2, ',', ' ') }} MAD
+                </span>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

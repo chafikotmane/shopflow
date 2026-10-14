@@ -1,0 +1,25 @@
+
+### Symfony ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+
+### Environnement et secrets ###
+/.env
+/.env.dev
+/.env.prod
+/.env.test
+/.env.*.dev
+/.env.*.prod
+
+### Dépendances et fichiers locaux ###
+/node_modules/
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+*.bak

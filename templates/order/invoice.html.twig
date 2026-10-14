@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture commande n° {{ order.id }}</title>
+
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 12px;
+            color: #333333;
+        }
+
+        .header {
+            border-bottom: 3px solid #198754;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            color: #198754;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .invoice-title {
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .details {
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .details td {
+            width: 50%;
+            vertical-align: top;
+            padding: 8px 0;
+        }
+
+        table.products {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .products th {
+            background-color: #198754;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .products td {
+            border-bottom: 1px solid #dddddd;
+            padding: 10px;
+        }
+
+        .number {
+            text-align: right;
+        }
+
+        .total {
+            margin-top: 25px;
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding-top: 15px;
+            border-top: 1px solid #dddddd;
+            text-align: center;
+            color: #777777;
+            font-size: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <table width="100%">
+            <tr>
+                <td>
+                    <div class="brand">ShopFlow</div>
+                    <p>Votre boutique en ligne</p>
+                </td>
+
+                <td class="invoice-title">
+                    FACTURE<br>
+                    <span style="font-size: 13px;">
+                        N° {{ order.id }}
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="details">
+        <tr>
+            <td>
+                <strong>Facturé à :</strong><br><br>
+
+                {{ order.fullName }}<br>
+                {{ order.email }}<br>
+                {{ order.phone }}<br>
+                {{ order.address }}<br>
+                {{ order.city }}
+
+                {% if order.postalcode %}
+                    <br>{{ order.postalcode }}
+                {% endif %}
+            </td>
+
+            <td>
+                <strong>Informations de la commande :</strong><br><br>
+
+                Numéro : {{ order.id }}<br>
+
+                Date :
+                {{ order.createdAt|date('d/m/Y à H:i') }}<br>
+
+                Statut : {{ order.status }}
+            </td>
+        </tr>
+    </table>
+
+    <h3>Détail des produits</h3>
+
+    <table class="products">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th class="number">Prix unitaire</th>
+                <th class="number">Quantité</th>
+                <th class="number">Sous-total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+
+                    <td class="number">
+                        {{ item.unitPrice|number_format(2, ',', ' ') }} MAD
+                    </td>
+
+                    <td class="number">
+                        {{ item.quantity }}
+                    </td>
+
+                    <td class="number">
+                        {{ (item.unitPrice * item.quantity)|number_format(2, ',', ' ') }} MAD
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">
+                        Aucun produit dans cette commande.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total">
+        Total : {{ order.total|number_format(2, ',', ' ') }} MAD
+    </div>
+
+    <div class="footer">
+        Merci pour votre confiance !<br>
+        ShopFlow — Facture générée automatiquement.
+    </div>
+
+</body>
+</html>

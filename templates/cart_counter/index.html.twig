@@ -1,0 +1,13 @@
+
+<a href="{{ path('app_cart') }}"
+   class="btn btn-outline-light position-relative">
+    <span aria-hidden="true">🛒</span>
+    Panier
+
+    {% if totalItems > 0 %}
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">
+            {{ totalItems }}
+            <span class="visually-hidden">articles dans le panier</span>
+        </span>
+    {% endif %}
+</a>
