@@ -37,6 +37,11 @@ WORKDIR /var/www/html
 # Copier le projet
 COPY . .
 
+
+# Créer un fichier .env vide pour Symfony
+# Les vraies variables seront fournies par Render
+RUN touch .env
+
 # Installer uniquement les dépendances de production
 RUN composer install \
     --no-dev \
