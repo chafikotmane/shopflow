@@ -57,5 +57,4 @@ RUN mkdir -p var/cache var/log \
     && chmod -R u+rwX,g+rwX var
 EXPOSE 80
 
-# Démarrer Apache sans exécuter Symfony en root
-CMD ["apache2-foreground"]
+CMD ["sh", "-c", "su -s /bin/sh www-data -c 'php bin/console doctrine:query:sql \"SHOW TABLES\"' 2>&1; exec apache2-foreground"]
