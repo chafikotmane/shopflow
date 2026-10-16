@@ -50,12 +50,11 @@ RUN composer install \
     --optimize-autoloader \
     --no-scripts
 
-# Préparer les dossiers utilisés par Symfony
+# Préparer les dossiers de cache et de logs Symfony
 RUN mkdir -p var/cache var/log \
-    && chown -R www-data:www-data var
-
+    && rm -rf var/cache/* \
+    && chown -R www-data:www-data var \
+    && chmod -R u+rwX,g+rwX var
 EXPOSE 80
 
-# Tester la connexion MySQL Aiven au démarrage
-# Le serveur Apache démarre même si le test échoue
-CMD php bin/console doctrine:query:sql "SELECT 1 AS test" || true; exec apache2-foreground
+CMD ["apache2-foreground"]
