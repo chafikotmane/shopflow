@@ -56,4 +56,6 @@ RUN mkdir -p var/cache var/log \
 
 EXPOSE 80
 
-CMD ["apache2-foreground"]
+# Tester la connexion MySQL Aiven au démarrage
+# Le serveur Apache démarre même si le test échoue
+CMD php bin/console doctrine:query:sql "SELECT 1 AS test" || true; exec apache2-foreground
