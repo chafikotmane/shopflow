@@ -58,4 +58,4 @@ RUN mkdir -p var/cache var/log \
 EXPOSE 80
 
 # Exécuter les migrations sur Aiven une seule fois lors de ce déploiement
-CMD ["sh", "-c", "su -s /bin/sh www-data -c 'php bin/console doctrine:migrations:migrate --no-interaction' && exec apache2-foreground"]
+CMD ["sh", "-c", "su -s /bin/sh www-data -c 'php bin/console doctrine:migrations:status' 2>&1; exec apache2-foreground"]
