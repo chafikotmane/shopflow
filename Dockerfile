@@ -57,5 +57,5 @@ RUN mkdir -p var/cache var/log \
     && chmod -R u+rwX,g+rwX var
 EXPOSE 80
 
-# Exécuter les migrations sur Aiven une seule fois lors de ce déploiement
-CMD ["sh", "-c", "su -s /bin/sh www-data -c 'php bin/console doctrine:migrations:status' 2>&1; exec apache2-foreground"]
+# Démarrer normalement le serveur Apache
+CMD ["apache2-foreground"]
