@@ -57,4 +57,4 @@ RUN mkdir -p var/cache var/log \
     && chmod -R u+rwX,g+rwX var
 EXPOSE 80
 
-CMD ["sh", "-c", "su -s /bin/sh www-data -c 'php bin/console doctrine:query:sql \"SHOW TABLES\"' 2>&1; exec apache2-foreground"]
+CMD ["sh", "-c", "su -s /bin/sh www-data -c 'php bin/console doctrine:query:sql \"SELECT COUNT(*) AS total_tables FROM information_schema.tables WHERE table_schema = DATABASE()\"' 2>&1; exec apache2-foreground"]
