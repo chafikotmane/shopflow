@@ -57,5 +57,5 @@ RUN mkdir -p var/cache var/log \
     && chmod -R u+rwX,g+rwX var
 EXPOSE 80
 
-# Diagnostic temporaire des migrations sur Aiven
-CMD ["sh", "-c", "php bin/console doctrine:migrations:status 2>&1; exec apache2-foreground"]
+# Démarrer Apache sans exécuter Symfony en root
+CMD ["apache2-foreground"]
