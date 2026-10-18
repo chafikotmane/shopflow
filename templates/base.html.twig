@@ -18,17 +18,11 @@
     {# Styles globaux de ShopFlow #}
     <style>
         :root {
-            --sf-primary: #2563eb;
-            --sf-primary-dark: #1d4ed8;
-            --sf-dark: #111827;
-            --sf-background: #f5f7fb;
-            --sf-surface: #ffffff;
-            --sf-text: #1f2937;
-            --sf-muted: #6b7280;
-            --sf-border: #e5e7eb;
-            --sf-radius: 16px;
-            --sf-shadow: 0 5px 20px rgba(17, 24, 39, 0.06);
-        }
+    --sf-primary: #a88960;
+    --sf-primary-dark: #856a48;
+    --sf-dark: #252525;
+    --sf-background: #ffffff;
+}
 
         /* Base de la page */
         html {
@@ -125,10 +119,16 @@
         }
 
         /* Contenu et titres */
-        .sf-page-container {
-            padding-top: 28px;
-            padding-bottom: 24px;
-        }
+        /* Aucun espace lorsque le conteneur de notifications est vide */
+.sf-page-container {
+    padding: 0;
+}
+
+/* Ajouter un espacement uniquement lorsqu'un message existe */
+.sf-page-container:has(.alert) {
+    padding-top: 28px;
+    padding-bottom: 24px;
+}
 
         .sf-page-title {
             color: var(--sf-dark);
@@ -309,10 +309,7 @@
                 padding: 4px 0;
             }
 
-            .sf-page-container {
-                padding-top: 20px;
-            }
-
+           
             .product-image-wrapper {
                 height: 210px;
             }
@@ -399,6 +396,127 @@
     top: 0;
     z-index: 1030;
 }
+
+/* ===== NAVBAR SHOPFLOW - STYLE FASHION ===== */
+
+.sf-navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #ece8e2;
+    box-shadow: none;
+    padding: 18px 0;
+}
+
+/* Logo */
+.sf-navbar .navbar-brand {
+    color: #252525 !important;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.sf-navbar .navbar-brand span {
+    color: #a88960;
+}
+
+/* Liens */
+.sf-navbar .nav-link {
+    color: #333333 !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    background: transparent !important;
+    border-radius: 0;
+    position: relative;
+}
+
+.sf-navbar .nav-link:hover {
+    color: #a88960 !important;
+}
+
+/* Soulignement animé */
+.sf-navbar .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 2px;
+    height: 1px;
+    background: #a88960;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+
+.sf-navbar .nav-link:hover::after {
+    transform: scaleX(1);
+}
+
+/* Bouton connexion / déconnexion */
+.sf-navbar .btn-outline-light {
+    color: #252525;
+    background: transparent;
+    border: 1px solid #d8d1c8;
+    border-radius: 0;
+    padding: 9px 18px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.sf-navbar .btn-outline-light:hover {
+    background: #252525;
+    border-color: #252525;
+    color: #ffffff;
+}
+
+/* Compte utilisateur */
+.sf-navbar .sf-account {
+    color: #777777;
+}
+
+/* Menu hamburger mobile */
+.sf-navbar .navbar-toggler {
+    border: 1px solid #ded8d0;
+}
+
+.sf-navbar .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* Menu mobile */
+@media (max-width: 991.98px) {
+    .sf-navbar .navbar-collapse {
+        padding-top: 20px;
+    }
+
+    .sf-navbar .nav-link::after {
+        display: none;
+    }
+
+    .sf-navbar .sf-actions {
+        border-top: 1px solid #ece8e2 !important;
+    }
+}
+/* Logo ShopFlow */
+.sf-navbar .sf-logo {
+    display: block;
+    width: auto;
+    height: 85px;       /* Avant : 55px */
+    max-width: 260px;   /* Avant : 180px */
+    object-fit: contain;
+}
+
+/* Sur mobile */
+@media (max-width: 768px) {
+    .sf-navbar .sf-logo {
+        height: 60px;
+        max-width: 200px;
+    }
+
+}
+
     </style>
 
     {% block stylesheets %}{% endblock %}
@@ -407,13 +525,16 @@
 <body>
 
     {# Navigation principale de la boutique #}
-    <nav class="navbar navbar-expand-lg navbar-dark sf-navbar sticky-top">
-        <div class="container">
+<nav class="navbar navbar-expand-lg navbar-light sf-navbar sticky-top">        <div class="container">
 
-            {# Logo : retour au catalogue #}
-            <a class="navbar-brand" href="{{ path('app_products') }}">
-                Shop<span>Flow</span>
-            </a>
+            {# Logo principal de ShopFlow #}
+<a class="navbar-brand" href="{{ path('app_home') }}">
+    <img
+        src="{{ asset('images/Logo.png') }}"
+        alt="ShopFlow"
+        class="sf-logo"
+    >
+</a>
 
             {# Bouton hamburger visible sur mobile #}
             <button
@@ -433,6 +554,11 @@
 
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
 
+                   <li class="nav-item">
+    <a class="nav-link" href="{{ path('app_home') }}">
+        Accueil
+    </a>
+</li>
                     <li class="nav-item">
                         <a class="nav-link" href="{{ path('app_products') }}">
                             Boutique

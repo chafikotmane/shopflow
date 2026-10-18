@@ -84,7 +84,7 @@ class ProductController extends AbstractController
             $page = 1;
         }
 
-        $limit = 6;
+        $limit = 8;
 
         $result = $productRepository->findCatalog(
             $search,
